@@ -5,4 +5,6 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="add_task_button_desc">add task button desc</string>
+    <string name="button_calendar">Кнопка календаря</string>
+    <string name="button_pending_tasks">Кнопка всех записей</string>
 </resources>

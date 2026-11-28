@@ -34,4 +34,5 @@
 
     <color name="text_day_unselected">#76B5FF</color>
     <color name="text_day_selected">#FFFFFF</color>
+    <color name="bg_top">F8FBFF</color>
 </resources>
