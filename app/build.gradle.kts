@@ -4,9 +4,7 @@ plugins {
 
 android {
     namespace = "ru.netology.to_do_list_app"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "ru.netology.to_do_list_app"
@@ -24,6 +22,8 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -31,12 +31,17 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
 }
 
 dependencies {
+    implementation(libs.timber)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+    implementation(libs.view)
+    implementation(libs.core)// com.kizitonwose.calendar:view
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

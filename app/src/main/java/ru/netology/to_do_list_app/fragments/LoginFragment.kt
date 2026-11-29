@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import ru.netology.to_do_list_app.R
 import ru.netology.to_do_list_app.databinding.FragmentLoginBinding
 
 class LoginFragment : Fragment() {
@@ -20,6 +22,10 @@ class LoginFragment : Fragment() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
+        }
+
+        binding.buttonInput.setOnClickListener {
+            findNavController().navigate(R.id.action_loginFragment_to_mainFragment)
         }
         return binding.root
     }
