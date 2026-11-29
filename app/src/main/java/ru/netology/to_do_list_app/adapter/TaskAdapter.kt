@@ -13,56 +13,29 @@ import ru.netology.to_do_list_app.databinding.ItemTaskBinding
 
 import ru.netology.to_do_list_app.dto.TaskDto
 
-/**
- * TaskAdapter — адаптер, который связывает список задач (List<TaskDto>)
- * с RecyclerView.
- *
- * Наследуется от ListAdapter<TaskDto, TaskViewHolder>:
- * - TaskDto — тип данных в списке.
- * - TaskViewHolder — тип ViewHolder'а (обёртка над одной ячейкой).
- *
- * В конструктор принимает лямбду onCheckboxClick —
- * это callback, который срабатывает при клике на чекбокс задачи.
- * Так адаптер не знает о ViewModel и остаётся переиспользуемым.
- */
-class TaskAdapter(
-    private val onCheckboxClick: (Long) -> Unit
-) : ListAdapter<TaskDto, TaskViewHolder>(TaskDiffCallback) {
+interface TaskListener {
+    fun onCancel()
+    fun onSaveTask(task: TaskDto)
+    fun onCheckboxClick(id: Long)
+    fun onEditClick(task: TaskDto)
+}
 
-    /**
-     * onCreateViewHolder вызывается, когда RecyclerView нужно создать
-     * НОВУЮ ячейку (ViewHolder).
-     *
-     * @param parent — родительский ViewGroup (сам RecyclerView).
-     * @param viewType — тип ячейки (если в списке разные типы view).
-     *                  У нас один тип, поэтому не используем.
-     *
-     * @return новый TaskViewHolder.
-     */
+class TaskAdapter(
+    private val taskListener: TaskListener,
+) : ListAdapter<TaskDto, TaskViewHolder>(TaskDiffCallback) {
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
     ): TaskViewHolder {
-        // inflate — "раздуваем" XML-разметку item_task.xml в реальный View-объект.
-        // attachToRoot = false — не добавляем сразу в parent,
-        // это сделает сам RecyclerView.
         val binding = ItemTaskBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
             false
         )
         // Создаём ViewHolder, передавая binding и callback для чекбокса.
-        return TaskViewHolder(binding, onCheckboxClick)
+        return TaskViewHolder(binding, taskListener)
     }
 
-    /**
-     * onBindViewHolder вызывается, когда нужно ЗАПОЛНИТЬ ячейку данными.
-     * RecyclerView переиспользует ViewHolder'ы: когда ячейка уезжает за экран,
-     * её ViewHolder не уничтожается, а переиспользуется для новой позиции.
-     *
-     * @param holder — ViewHolder, который нужно заполнить.
-     * @param position — позиция элемента в списке.
-     */
     override fun onBindViewHolder(
         holder: TaskViewHolder,
         position: Int
@@ -71,33 +44,14 @@ class TaskAdapter(
         // Внутри уже учтены все изменения из submitList().
         val item = getItem(position)
         // Делегируем заполнение самому ViewHolder'у.
-        holder.bind(item, onCheckboxClick)
+        holder.bind(item)
     }
 }
-
-/**
- * TaskViewHolder — обёртка над одной ячейкой списка.
- * Хранит ссылки на View внутри ячейки (через binding),
- * чтобы не искать их каждый раз заново (это дорого).
- *
- * @param binding — ViewBinding для item_task.xml.
- * @param onCheckboxClick — callback клика на чекбокс.
- */
 class TaskViewHolder(
     private val binding: ItemTaskBinding,
-    onCheckboxClick: (Long) -> Unit
+    private val taskListener: TaskListener
 ) : RecyclerView.ViewHolder(binding.root) {
-
-    /**
-     * bind() — заполняет ячейку данными конкретной задачи.
-     *
-     * @param item — задача, которую нужно отобразить.
-     * @param onCheckboxClick — callback для чекбокса.
-     */
-    fun bind(item: TaskDto, onCheckboxClick: (Long) -> Unit) {
-        // with(binding) { ... } — scope-функция.
-        // Внутри блока можно обращаться к полям binding напрямую,
-        // без префикса binding. (textLabel вместо binding.textLabel).
+    fun bind(item: TaskDto) {
         with(binding) {
 
             // Устанавливаем текст задачи.
@@ -141,45 +95,24 @@ class TaskViewHolder(
                 }
             )
 
-            // Вешаем обработчик клика на чекбокс.
-            // При клике вызываем callback, передавая id задачи.
-            // Fragment/ViewModel по этому id переключит состояние задачи.
             checkbox.setOnClickListener {
-                onCheckboxClick(item.id)
+                taskListener.onCheckboxClick(item.id)
+            }
+
+            binding.root.setOnLongClickListener {
+                taskListener.onEditClick(item)
+                true
             }
         }
     }
 }
-
-/**
- * TaskDiffCallback — объект (singleton), реализующий логику сравнения
- * двух элементов списка для DiffUtil.
- *
- * object в Kotlin — это и объявление класса, и создание единственного экземпляра.
- *
- * DiffUtil вызывает эти методы при каждом submitList(),
- * чтобы понять, что изменилось.
- */
 object TaskDiffCallback : DiffUtil.ItemCallback<TaskDto>() {
 
-    /**
-     * areItemsTheSame — проверяет, refers ли речь об ОДНОЙ И ТОЙ ЖЕ задаче.
-     * Сравниваем по id — уникальный идентификатор.
-     * Если id совпадают, значит это одна и та же задача (возможно, с изменёнными данными).
-     */
     override fun areItemsTheSame(
         oldItem: TaskDto,
         newItem: TaskDto
     ): Boolean = oldItem.id == newItem.id
 
-    /**
-     * areContentsTheSame — если это одна и та же задача (id совпали),
-     * проверяем, изменилось ли её СОДЕРЖИМОЕ.
-     *
-     * Так как TaskDto — data class, у него автоматически сгенерирован equals(),
-     * который сравнивает ВСЕ поля. Поэтому достаточно обычного ==.
-     * Если содержимое одинаковое — RecyclerView не будет перерисовывать ячейку.
-     */
     override fun areContentsTheSame(
         oldItem: TaskDto,
         newItem: TaskDto
