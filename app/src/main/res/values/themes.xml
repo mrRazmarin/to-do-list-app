@@ -27,6 +27,6 @@
         <item name="android:textColorHint">@color/text_disabled</item>
 
         <!-- Статус-бар -->
-        <item name="android:statusBarColor">@color/primary_variant</item>
+        <item name="android:statusBarColor">@color/bg_1</item>
     </style>
 </resources>
