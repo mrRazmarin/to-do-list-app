@@ -22,6 +22,8 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -36,6 +38,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.timber)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.view)
     implementation(libs.core)// com.kizitonwose.calendar:view

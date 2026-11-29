@@ -34,5 +34,9 @@
 
     <color name="text_day_unselected">#76B5FF</color>
     <color name="text_day_selected">#FFFFFF</color>
-    <color name="bg_top">F8FBFF</color>
+    <color name="bg_top">#F8FBFF</color>
+    
+    <color name="text_crossed">#76B5FF</color>
+    <color name="black_c">#000000</color>
+    <color name="completed_date">#A7A7A7</color>
 </resources>

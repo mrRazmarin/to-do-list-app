@@ -7,4 +7,5 @@
     <string name="add_task_button_desc">add task button desc</string>
     <string name="button_calendar">Кнопка календаря</string>
     <string name="button_pending_tasks">Кнопка всех записей</string>
+    <string name="no_task_placeholder">No tasks</string>
 </resources>
