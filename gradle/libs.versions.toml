@@ -11,10 +11,21 @@ activityKtx = "1.13.0"
 constraintlayout = "2.2.2"
 navigationFragmentKtx = "2.10.2"
 navigationUiKtx = "2.10.2"
+room3Compiler = "3.0.3"
+ksp = "2.3.14"
+dagger = "2.60.1"
 timber = "5.0.1"
 view = "2.10.1"
 
 [libraries]
+# Room
+androidx-room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room3Compiler" }
+androidx-room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3Compiler" }
+
+#HILT
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "dagger" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "dagger" }
+
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 core = { module = "com.kizitonwose.calendar:core", version.ref = "view" }
 desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
@@ -32,4 +43,6 @@ view = { module = "com.kizitonwose.calendar:view", version.ref = "view" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+dagger-hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "dagger" }
 
