@@ -2,24 +2,26 @@ package ru.netology.to_do_list_app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.netology.to_do_list_app.dto.TaskDto
 import ru.netology.to_do_list_app.repository.TaskRepository
+import ru.netology.to_do_list_app.utils.today
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import javax.inject.Inject
 
-private val emptyTask = TaskDto()
-
-class MainViewModel(
+@HiltViewModel
+class MainViewModel @Inject constructor(
     private val repository: TaskRepository
 ) : ViewModel() {
 
     private val _edited = MutableStateFlow<TaskDto?>(null)
-    val edited = _edited.asStateFlow()
 
     private val _isEditMode = MutableStateFlow(false)
     val isEditMode: StateFlow<Boolean> = _isEditMode.asStateFlow()
@@ -44,7 +46,7 @@ class MainViewModel(
         viewModelScope.launch {
             val dtoList = repository.getAll()
 
-            _listTasks.value = dtoList
+            dtoList.collect { _listTasks.value = it }
         }
     }
 
@@ -55,21 +57,18 @@ class MainViewModel(
 
     fun saveTask(label: String) {
         viewModelScope.launch {
-            val lastId = _listTasks.value.maxOfOrNull { it.id } ?: 0L
             val newTask = TaskDto(
-                id = lastId + 1L,
-                label = label
+                label = label,
+                atCreated = today(),
+                atCompleted = null
             )
             repository.addTask(newTask)
-            _listTasks.value += newTask
         }
     }
 
     fun deleteTask(id: Long) {
         viewModelScope.launch {
             repository.deleteTask(id)
-
-            _listTasks.value = _listTasks.value.filter { it.id != id }
         }
     }
 
@@ -80,20 +79,16 @@ class MainViewModel(
             val updatedTask = if (element.isDone) {
                 element.copy(
                     isDone = false,
-                    completedDate = ""
+                    atCompleted = ""
                 )
             } else {
                 element.copy(
                     isDone = true,
-                    completedDate = getCurrentDateTime()
+                    atCompleted = getCurrentDateTime()
                 )
             }
 
             repository.updateTask(updatedTask)
-
-            _listTasks.value = _listTasks.value.map { task ->
-                if (task.id == id) updatedTask else task
-            }
         }
     }
 
@@ -109,16 +104,12 @@ class MainViewModel(
 
             repository.updateTask(editedTask)
 
-            _listTasks.value = _listTasks.value.map { task ->
-                if (task.id == editedTask.id) editedTask else task
-            }
-
             resetEditState()
         }
     }
 
     private fun getCurrentDateTime(): String {
-        val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-        return "Completed at ${dateFormat.format(Date())}"
+        val dateFormat = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+        return dateFormat.format(Date())
     }
 }

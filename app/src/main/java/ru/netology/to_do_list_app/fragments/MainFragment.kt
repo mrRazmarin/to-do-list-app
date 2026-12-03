@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.netology.to_do_list_app.R
 import ru.netology.to_do_list_app.adapter.TaskAdapter
@@ -19,15 +20,15 @@ import ru.netology.to_do_list_app.adapter.TaskListener
 import ru.netology.to_do_list_app.databinding.FragmentMainBinding
 import ru.netology.to_do_list_app.dto.TaskDto
 import ru.netology.to_do_list_app.viewmodel.MainViewModel
-import ru.netology.to_do_list_app.viewmodel.MainViewModelFactory
 
+@AndroidEntryPoint
 class MainFragment : Fragment() {
 
     private var _binding: FragmentMainBinding? = null
 
     private val binding get() = _binding!!
 
-    private val viewModel: MainViewModel by activityViewModels { MainViewModelFactory() }
+    private val viewModel: MainViewModel by activityViewModels()
 
     private lateinit var adapter: TaskAdapter
     override fun onCreateView(
