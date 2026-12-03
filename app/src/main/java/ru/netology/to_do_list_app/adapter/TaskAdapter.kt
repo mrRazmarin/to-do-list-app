@@ -24,6 +24,9 @@ interface TaskListener {
 class TaskAdapter(
     private val taskListener: TaskListener,
 ) : ListAdapter<TaskDto, TaskViewHolder>(TaskDiffCallback) {
+
+    fun getItemAt(position: Int): TaskDto = getItem(position)
+
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -44,6 +47,7 @@ class TaskAdapter(
         // getItem(position) — метод ListAdapter, возвращает элемент по позиции.
         // Внутри уже учтены все изменения из submitList().
         val item = getItem(position)
+        val context = holder.itemView.context
 
 
 
@@ -62,7 +66,7 @@ class TaskViewHolder(
             textLabel.text = item.label
 
             // Устанавливаем дату выполнения.
-            textCompleted.text = item.atCompleted
+            textCompleted.text = itemView.context.getString(R.string.completed_date, item.atCompleted)
 
             // Показываем дату ТОЛЬКО если задача выполнена.
             // isVisible = true -> View.VISIBLE, isVisible = false -> View.GONE.

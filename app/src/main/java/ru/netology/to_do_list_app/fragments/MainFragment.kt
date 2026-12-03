@@ -11,7 +11,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.netology.to_do_list_app.R
@@ -47,6 +49,38 @@ class MainFragment : Fragment() {
         initRecyclerView()      // Настраиваем список.
         clickOnAddTask()
         observeViewModel()      // Подписываемся на изменения данных.
+        swipeToDelete()
+    }
+
+    private fun swipeToDelete() {
+        val swipeToDelete = object : ItemTouchHelper.SimpleCallback(
+            0,
+            ItemTouchHelper.LEFT
+        ) {
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean {
+                return false
+            }
+
+            override fun onSwiped(
+                viewHolder: RecyclerView.ViewHolder,
+                direction: Int
+            ) {
+                val position = viewHolder.bindingAdapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    val itemToDelete = adapter.getItemAt(position)
+
+                    viewModel.deleteTask(itemToDelete.id)
+                }
+            }
+
+        }
+
+        val itemTouchHelper = ItemTouchHelper(swipeToDelete)
+        itemTouchHelper.attachToRecyclerView(binding.recyclerView)
     }
 
     private fun initRecyclerView() {
@@ -117,5 +151,11 @@ class MainFragment : Fragment() {
                 )
             }
         }
+    }
+
+    override fun onDestroyView() {
+        binding.recyclerView.adapter = null
+        _binding = null
+        super.onDestroyView()
     }
 }

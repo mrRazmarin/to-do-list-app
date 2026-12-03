@@ -45,10 +45,14 @@ class NewTaskFragment : Fragment() {
         swipeBack()
     }
 
-    private fun swipeBack() = object : OnBackPressedCallback(true) {
-        override fun handleOnBackPressed() {
-            comebackOnCommonFragment()
+    private fun swipeBack() {
+        val callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                comebackOnCommonFragment()
+            }
         }
+
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
     }
 
 
