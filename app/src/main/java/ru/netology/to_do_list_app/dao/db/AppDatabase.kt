@@ -6,8 +6,9 @@ import androidx.room3.RoomDatabase
 import ru.netology.to_do_list_app.dao.TaskDao
 import ru.netology.to_do_list_app.dao.entity.Tasks
 import ru.netology.to_do_list_app.dao.entity.User
+import javax.inject.Singleton
 
-@Database(entities = [Tasks::class, User::class], version = 1)
+@Database(entities = [Tasks::class, User::class], version = 3)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
 }

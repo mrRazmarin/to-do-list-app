@@ -24,7 +24,7 @@ data class Tasks(
     @ColumnInfo(
         name = "user_id"
     )
-    val userId: Long,
+    val userId: Long?,
     val label: String,
     @ColumnInfo(
         name = "is_done"
@@ -37,5 +37,5 @@ data class Tasks(
     @ColumnInfo(
         name = "at_completed"
     )
-    val atCompleted: Long
+    val atCompleted: Long?
 )
