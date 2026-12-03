@@ -1,6 +1,7 @@
 package ru.netology.to_do_list_app.adapter
 
 import android.graphics.Paint
+import android.text.SpannableString
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -43,6 +44,9 @@ class TaskAdapter(
         // getItem(position) — метод ListAdapter, возвращает элемент по позиции.
         // Внутри уже учтены все изменения из submitList().
         val item = getItem(position)
+
+
+
         // Делегируем заполнение самому ViewHolder'у.
         holder.bind(item)
     }
@@ -58,7 +62,7 @@ class TaskViewHolder(
             textLabel.text = item.label
 
             // Устанавливаем дату выполнения.
-            textCompleted.text = item.completedDate
+            textCompleted.text = item.atCompleted
 
             // Показываем дату ТОЛЬКО если задача выполнена.
             // isVisible = true -> View.VISIBLE, isVisible = false -> View.GONE.
