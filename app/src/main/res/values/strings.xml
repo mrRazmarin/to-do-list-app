@@ -8,4 +8,5 @@
     <string name="button_calendar">Кнопка календаря</string>
     <string name="button_pending_tasks">Кнопка всех записей</string>
     <string name="no_task_placeholder">No tasks</string>
+    <string name="completed_date">Completed date %s</string>
 </resources>

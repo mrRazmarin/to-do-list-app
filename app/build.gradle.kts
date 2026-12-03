@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.dagger.hilt.android)
 }
 
 android {
@@ -38,6 +40,14 @@ android {
 }
 
 dependencies {
+    // Room
+    implementation(libs.androidx.room3.runtime)
+    ksp(libs.androidx.room3.compiler)
+
+    // HILT
+    ksp(libs.hilt.compiler)
+    implementation(libs.hilt.android)
+
     implementation(libs.timber)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.view)

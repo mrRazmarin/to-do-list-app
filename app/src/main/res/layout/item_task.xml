@@ -29,7 +29,8 @@
         app:layout_constraintTop_toTopOf="parent"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:layout_marginStart="10dp">
+        android:layout_marginStart="10dp"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <TextView
             android:id="@+id/textLabel"
@@ -37,23 +38,23 @@
             android:fontFamily="@font/rubik_regular"
             android:textSize="14sp"
             android:height="20dp"
-            android:text="Book Readingghdflkhgh dsfhgljdhsfgjk shdgkjlsdhgkjd shgsagsagsfdgdgdsgdfgdgdsfgkjhdgskgh dskgdkghdskghdskghdskhg"
+            android:text="Book12314214"
             android:textColor="@color/black_c"
             android:layout_height="wrap_content"
             android:visibility="visible"
-            android:maxLines="1"
-            android:ellipsize="end"/>
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/textCompleted"
-            android:text="Completed at 30/01/2025 21:22"
+            android:text="@string/completed_date"
             android:height="18dp"
             android:textSize="12sp"
             android:textColor="@color/completed_date"
             android:fontFamily="@font/rubik_light"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:visibility="gone" />
+            android:visibility="gone"
+            android:layout_gravity="start"/>
 
     </LinearLayout>
 

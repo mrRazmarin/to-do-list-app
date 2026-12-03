@@ -1,42 +1,42 @@
 package ru.netology.to_do_list_app.repository
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import ru.netology.to_do_list_app.dao.TaskDao
+import ru.netology.to_do_list_app.dao.db.AppDatabase
 import ru.netology.to_do_list_app.dto.TaskDto
+import ru.netology.to_do_list_app.mapper.dateToLong
+import ru.netology.to_do_list_app.mapper.toDto
+import ru.netology.to_do_list_app.mapper.toEntity
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class TaskRepositoryImpl : TaskRepository {
-
-    private val inMemoryTasks = mutableListOf(
-        TaskDto(
-            id = 1L,
-            isDone = false,
-            label = "Подстричь газон",
-            completedDate = ""
-        ),
-        TaskDto(
-            id = 2L,
-            isDone = true,
-            label = "Подстричь газон",
-            completedDate = "Completed at 30/01/2025 21:22"
-        )
-    )
+@Singleton
+class TaskRepositoryImpl @Inject constructor(
+    private val taskDao: TaskDao
+) : TaskRepository {
 
     override suspend fun addTask(task: TaskDto) {
-        inMemoryTasks.add(task)
+        taskDao.insertTask(task.toEntity())
     }
 
     override suspend fun deleteTask(taskId: Long) {
-        inMemoryTasks.removeAll { it.id == taskId }
+        taskDao.deleteTask(taskId)
     }
 
     override suspend fun updateTask(task: TaskDto) {
-        val index = inMemoryTasks.indexOfFirst { it.id == task.id }
-        if (index != -1) {
-            inMemoryTasks[index] = task
-        } else {
-            error("Элемент с id = ${task.id} не найден")
+        taskDao.updateTask(task.toEntity())
+    }
+
+    override suspend fun getAll(): Flow<List<TaskDto>> {
+        return taskDao.getTasks().map { entities ->
+            entities.toDto()
         }
     }
 
-    override suspend fun getAll(): List<TaskDto> {
-        return inMemoryTasks.toList()
+    override suspend fun getAllByDate(date: String): Flow<List<TaskDto>> {
+        return taskDao.getTasks(dateToLong(date)).map { entities ->
+            entities.toDto()
+        }
     }
 }

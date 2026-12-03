@@ -4,5 +4,6 @@ data class TaskDto(
     val id: Long = 0L,
     val isDone: Boolean = false,
     val label: String = "",
-    val completedDate: String = ""
+    val atCreated: String = "",
+    val atCompleted: String? = ""
 )

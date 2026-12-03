@@ -4,25 +4,26 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import ru.netology.to_do_list_app.R
 import ru.netology.to_do_list_app.databinding.FragmentNewTaskBinding
 import ru.netology.to_do_list_app.viewmodel.MainViewModel
-import ru.netology.to_do_list_app.viewmodel.MainViewModelFactory
 
 
+@AndroidEntryPoint
 class NewTaskFragment : Fragment() {
 
     private var _binding: FragmentNewTaskBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: MainViewModel by activityViewModels { MainViewModelFactory() }
+    private val viewModel: MainViewModel by activityViewModels()
 
     private var taskId: Long = -1L // -1 означает создание новой задачи
 
@@ -41,6 +42,25 @@ class NewTaskFragment : Fragment() {
 
         setupUI()
         observeViewModel()
+        swipeBack()
+    }
+
+    private fun swipeBack() {
+        val callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                comebackOnCommonFragment()
+            }
+        }
+
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
+    }
+
+
+    private fun comebackOnCommonFragment() {
+        if (viewModel.isEditMode.value) {
+            viewModel.resetEditState()
+            findNavController().navigateUp()
+        }
     }
 
     private fun setupUI() {
@@ -55,14 +75,14 @@ class NewTaskFragment : Fragment() {
                     // Режим создания - создаем новую задачу
                     viewModel.saveTask(label)
                 }
-                findNavController().navigate(R.id.action_newTaskFragment_to_mainFragment)
+                findNavController().navigateUp()
             }
         }
 
         // Кнопка отмены
         binding.cancelButton.setOnClickListener {
             viewModel.resetEditState()
-            findNavController().navigate(R.id.action_newTaskFragment_to_mainFragment)
+            findNavController().navigateUp()
         }
     }
 
